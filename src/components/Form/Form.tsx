@@ -1,42 +1,60 @@
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import './Form.scss'
+import { useTaskStore } from '../../store/taskStore';
+import { useGoalStore } from '../../store/goalStore';
+import { useMenuStore } from '../../store/menuStore';
+import { useRef } from 'react';
 
 type FormTaskAndGoalProps = {
   onAdd?: () => void;
 };
 
 function FormTaskAndGoal({ onAdd }: FormTaskAndGoalProps) {
-  
-  // Se cambia React.SubmitEvent por React.FormEvent
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+const inputRefName = useRef<HTMLInputElement>(null);
+const inputRefDescription = useRef<HTMLTextAreaElement>(null);
+const inputRefDueDate = useRef<HTMLInputElement>(null);
+const isActiveInMenu = useMenuStore((state) => state.menu.active);
+const addTask = useTaskStore((state) => state.addTask);
+const addGoal = useGoalStore((state) => state.addGoal);
+
+const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
+  const name = inputRefName.current?.value;
+  const description = inputRefDescription.current?.value;
+  const dueDate = inputRefDueDate.current?.value;
+
+  if (name && description && dueDate) {
+    if (isActiveInMenu === 'tasks') {
+      addTask({ id: Date.now(), name, description, dueDate });
+    } else {
+      addGoal({ id: Date.now(), name, description, dueDate });
+    }
+
     if (onAdd) {
       onAdd();
     }
-  };
-
+  }
+};
   return (
     <div className='space form-margin'>
       <Form onSubmit={handleSubmit}>
         
-        {/* Campo Name */}
+        {}
         <Form.Group className="mb-3">
-          <Form.Label>Name</Form.Label>
-          <Form.Control type="text" />
-        </Form.Group>
+  <Form.Label>Name</Form.Label>
+  <Form.Control type="text" ref={inputRefName} />
+</Form.Group>
 
-        {/* Campo Description */}
-        <Form.Group className="mb-3">
-          <Form.Label>Description</Form.Label>
-          <Form.Control as="textarea" rows={3} />
-        </Form.Group>
+<Form.Group className="mb-3">
+  <Form.Label>Description</Form.Label>
+  <Form.Control as="textarea" rows={3} ref={inputRefDescription} />
+</Form.Group>
 
-        {/* Campo Due Date */}
-        <Form.Group className="mb-3">
-          <Form.Label>Due Date</Form.Label>
-          <Form.Control type="date" />
-        </Form.Group>
+<Form.Group className="mb-3">
+  <Form.Label>Due Date</Form.Label>
+  <Form.Control type="date" ref={inputRefDueDate} />
+</Form.Group>
 
         {/* Botón de Submit */}
         <Button type="submit" variant="info">
