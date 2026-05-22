@@ -26,9 +26,9 @@ const handleSubmit = (e: React.FormEvent) => {
 
   if (name && description && dueDate) {
     if (isActiveInMenu === 'tasks') {
-      addTask({ id: Date.now(), name, description, dueDate });
+      addTask({ _id: Date.now().toString(), name, description, dueDate });
     } else {
-      addGoal({ id: Date.now(), name, description, dueDate });
+      addGoal({ _id: Date.now().toString(), name, description, dueDate });
     }
 
     if (onAdd) {

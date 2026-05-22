@@ -1,41 +1,34 @@
-import './App.scss'
-//import { useState } from 'react'
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react'
 import Item from './components/Item/Item'
+import './App.scss'
+import AddingMobileButton from './components/AddingMobileButton/AddingMobileButton'
 import FormTaskAndGoal from './components/Form/Form'
 import Menu from './components/Menu/Menu'
+import Container from 'react-bootstrap/Container'
 import Row from 'react-bootstrap/Row'
 import Col from 'react-bootstrap/Col'
-import Container from 'react-bootstrap/Container'
-import AddingMobileButton from './components/AddingMobileButton/AddingMobileButton'
-import Modal from 'react-bootstrap/Modal';
+import Modal from 'react-bootstrap/Modal'
+import { useTaskStore, initializeTasks } from './store/taskStore'
+import { useGoalStore, initializeGoals } from './store/goalStore'
+import { useMenuStore } from './store/menuStore'
 
-import { useTaskStore } from './store/taskStore';
-import { useGoalStore } from './store/goalStore';
-import { useMenuStore } from './store/menuStore';
 
 function App() {
-  const [showModal, setShowModal] = useState(false);
-  const handleOpenModal = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
 
-  const tasks = useTaskStore((state) => state.tasks);  
-  const goals = useGoalStore((state) => state.goals);
-  const isActiveInMenu = useMenuStore((state) => state.menu.active);
+const tasks = useTaskStore((state) => state.tasks);
+const goals = useGoalStore((state) => state.goals);
+const isActiveInMenu = useMenuStore((state) => state.menu.active);
 
   useEffect(() => {
-  useTaskStore.getState().setTasks([
-    { id: 1, name: 'Tarea 1', description: 'Descripción de la tarea 1', dueDate: '2024-12-31' },
-    { id: 2, name: 'Tarea 2', description: 'Descripción de la tarea 2', dueDate: '2024-11-30' },
-  ]);
+    initializeTasks();
+    initializeGoals();
+  }, [])
 
-  useGoalStore.getState().setGoals([
-    { id: 1, name: 'Meta 1', description: 'Descripción de la meta 1', dueDate: '2025-01-31' },
-    { id: 2, name: 'Meta 2', description: 'Descripción de la meta 2', dueDate: '2025-02-28' },
-  ]);
+  const [showModal, setShowModal] = useState(false)
 
-  useMenuStore.getState().setActive('tasks');
-}, []);
+  const handleOpenModal = () => setShowModal(true)
+  const handleCloseModal = () => setShowModal(false)
+
   return (
     <div className="App">
       <Menu />
@@ -50,25 +43,28 @@ function App() {
             <div className="d-md-none overlapping-div" onClick={handleOpenModal}>
               <AddingMobileButton />
             </div>
+
             <Row>
-              <div className="scrolling">
-                {isActiveInMenu === 'tasks' ? (
-                  tasks.map((task) => (
-                  <Item key={task.id} {...task} />
-                  ))
-                  ) : (
-                  goals.map((goal) => (
-                  <Item key={goal.id} {...goal} />
-                  ))
-                  )}
+
+            {isActiveInMenu === 'tasks' ? 
+              <div key='tasks' className="scrolling">
+                {tasks.map((task) => (
+                    <Item key={task._id} {...task} />
+                ))}
               </div>
+          :
+           <div key='goals' className="scrolling">
+                {goals.map((goal) => (
+                    <Item key={goal._id} {...goal} />
+                ))}
+              </div>
+            }
             </Row>
           </Col>
         </Row>
       </Container>
 
-      { }
-      <Modal show={showModal} onHide={handleCloseModal}>
+      <Modal show={showModal} onHide={handleCloseModal} centered>
         <Modal.Header closeButton>
           <Modal.Title>Agregar tarea</Modal.Title>
         </Modal.Header>
